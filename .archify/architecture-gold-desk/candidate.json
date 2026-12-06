@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Governed gold desk — complete blueprint",
+    "output": "docs/blueprint.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "surfaces",
+      "type": "frontend",
+      "label": "Operator",
+      "sublabel": "chat · pane · dashboard",
+      "explanation": "One person, three doors: Hermes chat runs a session; the desktop pane and dashboard tab read /api/plugins/commodity-trading/state. All three can halt or resume; none can place an order. The operator owns the limits and is the only approval authority above the equity line."
+    },
+    {
+      "id": "orchestrator",
+      "type": "backend",
+      "label": "Desk Orchestrator",
+      "sublabel": "seat 00 · session runner",
+      "explanation": "Owns sequence, not opinion: opens the session, checks health, quotes, limits and positions, briefs the four seats, assembles one thesis card, then routes it to the gate or stands the session down. A missing seat, a stale quote or an unset limit ends the session and the ledger says why."
+    },
+    {
+      "id": "macro",
+      "type": "backend",
+      "label": "Macro Strategist",
+      "sublabel": "seat 01 · regime, events",
+      "explanation": "Reads the physical world: curve shape, inventory, CFTC positioning, real yields, the dollar, central-bank behaviour, supply and shipping. Returns a regime line, the drivers that matter today, event risk inside the holding period, and a bias with its invalidation. Cites a release date for every figure; returns no_view when the data is stale. Never names a price or a size."
+    },
+    {
+      "id": "quant",
+      "type": "backend",
+      "label": "Quant Analyst",
+      "sublabel": "seat 02 · levels, base rate",
+      "explanation": "The only seat allowed to name prices. Returns entry, invalidation, target, the R that implies, the base rate over the last N occurrences with its sample size, and the cost line (spread, commission, swap, slippage). Flags thin samples instead of passing them. Never sizes the position."
+    },
+    {
+      "id": "skeptic",
+      "type": "backend",
+      "label": "Skeptic",
+      "sublabel": "seat 03 · red team",
+      "explanation": "Steelmens the trade, then attacks it on three fronts: how this setup usually dies, whether the desk is trading out of boredom, and the one sentence that will explain the loss. Returns clear or kill. Never proposes an alternative trade, never manufactures a contradiction."
+    },
+    {
+      "id": "risk",
+      "type": "backend",
+      "label": "Risk Officer",
+      "sublabel": "seat 04 · approve/refuse",
+      "explanation": "Computes what it costs to be wrong: worst realistic fill, gap and event risk inside the holding period, exposure against both SAR ceilings, remaining daily loss budget, distance to the drawdown line. Returns approve, reduce or refuse with the binding limit. Refuses when equity or positions cannot be read. Never accepts confidence as an input."
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "Policy gate",
+      "sublabel": "deterministic · no model",
+      "explanation": "pre_tool_call plus a re-check inside the handler, both calling the same evaluate(). Reads the operator's limits.json read-only (unset means block) and the halt flag written by the surfaces. Checks: halt, limits, allowlist, stop sanity, daily loss, drawdown, equity floor, position cap, duplicate symbol, cooldown, size from broker spec, per-order SAR ceiling, total exposure, approval line. Any failure blocks and writes the row."
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "label": "MT5 bridge",
+      "sublabel": "Windows host · bearer token",
+      "explanation": "The only component that talks to MetaTrader. Re-validates symbol, volume step and the presence of a stop before order_send, then returns ticket, fill price and retcode. Holds the broker credentials; the plugin holds one token."
+    },
+    {
+      "id": "broker",
+      "type": "external",
+      "label": "Vantage MT5",
+      "sublabel": "XAUUSD CFD · demo first",
+      "explanation": "The venue. Supplies symbol_info (contract size, tick value, lot bounds), quotes and fills — the numbers the sizing formula depends on. Account stays in the operator's name."
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "Ledger",
+      "sublabel": "SQLite · hash-chained",
+      "explanation": "One row per event: decision, fill, veto, halt, resume, error. Each row hashes the previous one, so an edited row breaks verification at that sequence number. This is the artefact the operator reads before real money — refusals included."
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Deterministic control plane — no model decides here",
+      "wraps": [
+        "gate",
+        "ledger"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Windows trading host",
+      "wraps": [
+        "bridge"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "surf-orch",
+      "from": "surfaces",
+      "to": "orchestrator",
+      "label": "session"
+    },
+    {
+      "id": "surf-gate",
+      "from": "surfaces",
+      "to": "gate",
+      "label": "halt flag",
+      "variant": "dashed"
+    },
+    {
+      "id": "orch-macro",
+      "from": "orchestrator",
+      "to": "macro",
+      "label": "brief → card"
+    },
+    {
+      "id": "orch-quant",
+      "from": "orchestrator",
+      "to": "quant",
+      "label": "brief → card"
+    },
+    {
+      "id": "orch-skeptic",
+      "from": "orchestrator",
+      "to": "skeptic",
+      "label": "brief → card"
+    },
+    {
+      "id": "orch-risk",
+      "from": "orchestrator",
+      "to": "risk",
+      "label": "brief → card"
+    },
+    {
+      "id": "orch-gate",
+      "from": "orchestrator",
+      "to": "gate",
+      "label": "ct_order",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gate-bridge",
+      "from": "gate",
+      "to": "bridge",
+      "label": "allow only",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bridge-broker",
+      "from": "bridge",
+      "to": "broker",
+      "label": "order_send",
+      "variant": "emphasis"
+    },
+    {
+      "id": "broker-bridge",
+      "from": "broker",
+      "to": "bridge",
+      "label": "fills",
+      "variant": "security"
+    },
+    {
+      "id": "bridge-ledger",
+      "from": "bridge",
+      "to": "ledger",
+      "label": "fill + slippage"
+    },
+    {
+      "id": "gate-ledger",
+      "from": "gate",
+      "to": "ledger",
+      "label": "decision · veto"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Five seats, one card",
+      "items": [
+        "00 Orchestrator — sequence, not opinion; a missing seat ends the session",
+        "01 Macro — regime and events inside the holding period; no prices",
+        "02 Quant — levels, invalidation, base rate, costs; never sizes",
+        "03 Risk — worst case against both ceilings; approve / reduce / refuse",
+        "04 Skeptic — steelman then three attacks; clear or kill"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "The gate, in order",
+      "items": [
+        "halt → unset limits → symbol allowlist → side/stop sanity",
+        "daily loss → drawdown → equity floor → position cap → duplicate symbol → cooldown",
+        "size from broker tick value → per-order SAR ceiling → total exposure → approval line",
+        "Anything unreadable blocks. A veto writes a row."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "What the log proves",
+      "items": [
+        "kinds: decision · fill · veto · halt · resume · error",
+        "each row hashes the previous; an edit fails verify() at that seq",
+        "refusals are recorded at the point of refusal, not inferred later",
+        "the operator's pass bar is reading this, not a win-rate claim"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Failure paths",
+      "items": [
+        "bridge down → every order blocks; UI shows 'bridge off'",
+        "limit unset → block with the missing keys named",
+        "above the approval line → require_approval, order refused until a human taps",
+        "duplicate symbol or cap reached → block before sizing is even attempted"
+      ]
+    }
+  ]
+}

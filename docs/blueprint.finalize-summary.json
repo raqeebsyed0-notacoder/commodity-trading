@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/opt/data/euphoria/work/commodity-trading-plugin/.archify/architecture-gold-desk/candidate.json",
+    "sha256": "d2f9ae7028baef58fef43d5b3fd015a17bdef90ad81c08efafea823e585cc864",
+    "bytes": 8420
+  },
+  "artifact": {
+    "path": "/opt/data/euphoria/work/commodity-trading-plugin/docs/blueprint.html",
+    "sha256": "556f7aa7f6a5cceb3e190cf7a5fe05a5636151875e012fa59822f25b8a34e170",
+    "bytes": 956012
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/opt/data/euphoria/work/commodity-trading-plugin/docs/blueprint.finalize.json",
+    "summaryReceipt": "/opt/data/euphoria/work/commodity-trading-plugin/docs/blueprint.finalize-summary.json",
+    "browserCheckReceipt": "/opt/data/euphoria/work/commodity-trading-plugin/docs/blueprint.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-05T22:10:37.855Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7678,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

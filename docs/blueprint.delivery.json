@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "0fe855fc-bbdd-45bc-953b-4e99f9d411de",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/opt/data/euphoria/work/commodity-trading-plugin/.archify/architecture-gold-desk/candidate.json",
+  "output": "/opt/data/euphoria/work/commodity-trading-plugin/docs/blueprint.html",
+  "specification": {
+    "sha256": "d2f9ae7028baef58fef43d5b3fd015a17bdef90ad81c08efafea823e585cc864",
+    "bytes": 8420
+  },
+  "artifact": {
+    "sha256": "556f7aa7f6a5cceb3e190cf7a5fe05a5636151875e012fa59822f25b8a34e170",
+    "bytes": 956012
+  }
+}
