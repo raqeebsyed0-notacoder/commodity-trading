@@ -14,14 +14,14 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "spike"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 import fake_bridge  # noqa: E402
 
 
 def load_api(data_dir: Path):
     spec = importlib.util.spec_from_file_location(
-        "ct_dashboard_api", ROOT / "plugin" / "dashboard" / "plugin_api.py"
+        "ct_dashboard_api", ROOT / "dashboard" / "plugin_api.py"
     )
     module = importlib.util.module_from_spec(spec)
     sys.modules["ct_dashboard_api"] = module

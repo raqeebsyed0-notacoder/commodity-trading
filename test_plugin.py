@@ -15,21 +15,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "spike"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 import fake_bridge  # noqa: E402
-
-
-class CopyDriftTest(unittest.TestCase):
-    """spike/ and plugin/ vendor the same core; drift here is what made a fix land in one only."""
-
-    def test_shared_modules_are_identical(self):
-        import hashlib
-
-        for name in ("policy.py", "ledger.py", "bridge_client.py"):
-            a = hashlib.sha256((ROOT / "spike" / name).read_bytes()).hexdigest()
-            b = hashlib.sha256((ROOT / "plugin" / name).read_bytes()).hexdigest()
-            self.assertEqual(a, b, f"{name} drifted between spike/ and plugin/")
 
 
 class PluginSmokeTest(unittest.TestCase):
@@ -41,7 +29,7 @@ class PluginSmokeTest(unittest.TestCase):
         # import the plugin as a package under a temporary parent
         pkg_parent = base / "pkg"
         pkg_parent.mkdir()
-        os.symlink(ROOT / "plugin", pkg_parent / "commodity_trading")
+        os.symlink(ROOT, pkg_parent / "commodity_trading")
         sys.path.insert(0, str(pkg_parent))
 
         os.environ["CT_BRIDGE_URL"] = f"http://127.0.0.1:{cls.server.server_address[1]}"

@@ -32,13 +32,13 @@ Path(os.environ["CT_DATA_DIR"]).mkdir()
 
 sys.path.insert(0, str(ROOT / "bridge"))
 sys.path.insert(0, str(ROOT / "bridge" / "shim"))
-sys.path.insert(0, str(ROOT / "spike"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 import mt5_bridge  # noqa: E402
 
 pkg_parent = BASE / "pkg"
 pkg_parent.mkdir()
-os.symlink(ROOT / "plugin", pkg_parent / "commodity_trading")
+os.symlink(ROOT, pkg_parent / "commodity_trading")
 sys.path.insert(0, str(pkg_parent))
 ct = importlib.import_module("commodity_trading")
 

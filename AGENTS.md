@@ -17,15 +17,15 @@ against a live account, because it eventually will.
    at the point of refusal; `trade_log()` passes unknown kinds through instead of filtering them.
 6. **No secrets in this repo, and none in chat.** The bridge token lives in `.env` on the operator's
    machine; broker credentials never leave the Windows host.
-7. **`spike/` and `plugin/` vendor the same core.** Either keep them byte-identical (there is a hash
-   test) or remove the duplicate — never patch one copy.
+7. **One copy of the core.** `policy.py`, `ledger.py` and `bridge_client.py` exist once, at the repo
+   root. Never re-vendor them into a second folder; that is how a half-fix ships.
 8. **Demo before real money.** Nothing here promotes itself to a live account; that is an operator
    ruling, not a config flag a test can flip.
 
 ## Commands
 
 ```bash
-python3 -m unittest discover -s spike -p 'test_*.py'   # policy, sizing, ledger chain
+python3 -m unittest discover -s tests -p 'test_*.py'   # policy, sizing, ledger, e2e
 (cd bridge && python3 -m unittest test_bridge)         # bridge contract against the MT5 shim
 python3 -m unittest test_plugin                        # hook, tools, veto logging
 python3 -m unittest test_dashboard                     # dashboard backend
@@ -41,12 +41,12 @@ A change is done when the suites above pass **and** the e2e run still shows 19 s
 
 | Path | Owns |
 |---|---|
-| `spike/policy.py` | sizing and every limit; pure functions, no network |
-| `spike/ledger.py` | hash-chained SQLite; tamper detection |
+| `policy.py` | sizing and every limit; pure functions, no network |
+| `ledger.py` | hash-chained SQLite; tamper detection |
 | `bridge/mt5_bridge.py` | the only component that talks to MT5 |
-| `plugin/__init__.py` | 11 tools + the `pre_tool_call` gate |
-| `plugin/dashboard/` | dashboard tab (manifest, bundle, FastAPI backend) |
-| `plugin/desktop/` | desktop pane + status-bar chip |
+| `__init__.py` | 11 tools + the `pre_tool_call` gate |
+| `dashboard/` | dashboard tab (manifest, bundle, FastAPI backend) |
+| `desktop/` | desktop pane + status-bar chip |
 | `agents/` | the five seats: SOULs and their handoff contract |
 | `docs/` | brief, plan, model research, discovery validation |
 

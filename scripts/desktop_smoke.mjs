@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const repo = path.resolve(here, '..')
-const src = path.join(repo, 'plugin', 'desktop', 'plugin.js')
+const src = path.join(repo, 'desktop', 'plugin.js')
 
 const root = await mkdtemp(path.join(tmpdir(), 'ct-desktop-'))
 const sdkDir = path.join(root, 'node_modules', '@hermes', 'plugin-sdk')

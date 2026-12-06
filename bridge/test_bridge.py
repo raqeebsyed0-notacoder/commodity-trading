@@ -13,10 +13,10 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SPIKE = HERE.parent / "spike"
+ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "shim"))
-sys.path.insert(0, str(SPIKE))
+sys.path.insert(0, str(ROOT))
 
 _tmp = tempfile.TemporaryDirectory()
 os.environ["CT_BRIDGE_TOKEN"] = "test-token"

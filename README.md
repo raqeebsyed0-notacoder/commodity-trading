@@ -19,12 +19,13 @@ dashboard tab ──▶ /api/plugins/commodity-trading/ ──▶ same ledger + 
 
 | Path | What it is |
 |---|---|
-| `plugin/` | The Hermes plugin: 11 tools, a `pre_tool_call` policy hook, the dashboard tab |
-| `plugin/dashboard/` | Dashboard tab: manifest, React bundle, FastAPI backend |
-| `plugin/desktop/` | Desktop app pane + status-bar chip (plain ESM, no build) |
+| `plugin.yaml`, `__init__.py` | The Hermes plugin: 11 tools, a `pre_tool_call` policy hook (repo root, so `hermes plugins install` finds it) |
+| `dashboard/` | Dashboard tab: manifest, React bundle, FastAPI backend |
+| `desktop/` | Desktop app pane + status-bar chip (plain ESM, no build) |
 | `scripts/desktop_smoke.mjs` | Renders the pane against a stubbed SDK, no Electron needed |
 | `bridge/` | The Windows-side HTTP bridge next to the MetaTrader 5 terminal |
-| `spike/` | Core modules (`policy.py`, `ledger.py`, `bridge_client.py`) + unit tests |
+| `policy.py`, `ledger.py`, `bridge_client.py` | The deterministic core |
+| `tests/` | Unit and end-to-end suites |
 | `docs/` | Brief, build plan, model research |
 | `e2e_run.py` | The end-to-end run: plugin → policy → bridge → MT5 shim |
 
@@ -48,12 +49,12 @@ dashboard tab ──▶ /api/plugins/commodity-trading/ ──▶ same ledger + 
 
 ```powershell
 py -3.11 -m pip install MetaTrader5
-set CT_BRIDGE_TOKEN=<long random string>
-set CT_MT5_LOGIN=<demo account number>
-set CT_MT5_PASSWORD=<demo password>
-set CT_MT5_SERVER=<broker server string>
-set CT_SYMBOLS=XAUUSD
-set CT_BRIDGE_HOST=100.x.y.z       # tailnet address, never a public port
+$env:CT_BRIDGE_TOKEN = '<long random string>'
+$env:CT_MT5_LOGIN    = '<demo account number>'
+$env:CT_MT5_PASSWORD = '<demo password>'
+$env:CT_MT5_SERVER   = '<broker server string>'
+$env:CT_SYMBOLS      = 'XAUUSD'
+$env:CT_BRIDGE_HOST  = '100.x.y.z'   # tailnet address, never a public port
 python mt5_bridge.py
 ```
 
@@ -62,8 +63,8 @@ See `bridge/README.md` for the contract and the known limits (IOC vs FOK, day-st
 ### 2. Hermes plugin
 
 ```bash
-cp -r plugin ~/.hermes/plugins/commodity-trading
-hermes plugins enable commodity-trading
+hermes plugins install raqeebsyed0-notacoder/commodity-trading --yes-deps --enable
+# or from a local clone:  cp -r . ~/.hermes/plugins/commodity-trading
 ```
 
 `.env`:
@@ -73,12 +74,12 @@ CT_BRIDGE_URL=http://<bridge-host>:8787
 CT_BRIDGE_TOKEN=<same token>
 ```
 
-Then run `ct_limits` once: it prints the plugin data path. Copy `plugin/limits.example.json`
+Then run `ct_limits` once: it prints the plugin data path. Copy `limits.example.json`
 there as `limits.json` and fill every number. Until then, every order blocks.
 
 ### 3. Desktop pane
 
-The pane ships inside `plugin/desktop/`. With the unified install (step 2) the desktop app copies
+The pane ships in `desktop/`. With the unified install (step 2) the desktop app copies
 it into its own plugins root; it then appears in **Settings → Plugins** and stays **off until you
 toggle it on** — that toggle is the gate, not a bug.
 
@@ -86,7 +87,7 @@ Standalone alternative (single file, no Python plugin involved):
 
 ```
 mkdir -p ~/.hermes/desktop-plugins/commodity-trading
-cp plugin/desktop/plugin.js ~/.hermes/desktop-plugins/commodity-trading/plugin.js
+cp desktop/plugin.js ~/.hermes/desktop-plugins/commodity-trading/plugin.js
 ```
 
 Then ⌘K → **Reload desktop plugins**. The pane docks right ("gold desk") and a status-bar chip
@@ -108,7 +109,7 @@ the trade log, and halt/resume.
 ## Tests
 
 ```bash
-python3 -m unittest discover -s spike -p 'test_*.py'   # core: sizing, limits, ledger chain
+python3 -m unittest discover -s tests -p 'test_*.py'   # core + end-to-end
 (cd bridge && python3 -m unittest test_bridge)         # bridge contract against a shim
 python3 -m unittest test_plugin                         # plugin: hook, tools, ledger
 python3 -m unittest test_dashboard                      # dashboard backend
