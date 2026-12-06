@@ -20,7 +20,9 @@ dashboard tab ──▶ /api/plugins/commodity-trading/ ──▶ same ledger + 
 | Path | What it is |
 |---|---|
 | `plugin/` | The Hermes plugin: 11 tools, a `pre_tool_call` policy hook, the dashboard tab |
-| `plugin/dashboard/` | Dashboard UI: tab manifest, React bundle, FastAPI backend |
+| `plugin/dashboard/` | Dashboard tab: manifest, React bundle, FastAPI backend |
+| `plugin/desktop/` | Desktop app pane + status-bar chip (plain ESM, no build) |
+| `scripts/desktop_smoke.mjs` | Renders the pane against a stubbed SDK, no Electron needed |
 | `bridge/` | The Windows-side HTTP bridge next to the MetaTrader 5 terminal |
 | `spike/` | Core modules (`policy.py`, `ledger.py`, `bridge_client.py`) + unit tests |
 | `docs/` | Brief, build plan, model research |
@@ -74,7 +76,30 @@ CT_BRIDGE_TOKEN=<same token>
 Then run `ct_limits` once: it prints the plugin data path. Copy `plugin/limits.example.json`
 there as `limits.json` and fill every number. Until then, every order blocks.
 
-### 3. Dashboard tab
+### 3. Desktop pane
+
+The pane ships inside `plugin/desktop/`. With the unified install (step 2) the desktop app copies
+it into its own plugins root; it then appears in **Settings → Plugins** and stays **off until you
+toggle it on** — that toggle is the gate, not a bug.
+
+Standalone alternative (single file, no Python plugin involved):
+
+```
+mkdir -p ~/.hermes/desktop-plugins/commodity-trading
+cp plugin/desktop/plugin.js ~/.hermes/desktop-plugins/commodity-trading/plugin.js
+```
+
+Then ⌘K → **Reload desktop plugins**. The pane docks right ("gold desk") and a status-bar chip
+shows equity or `HALTED`. It reads the same backend as the dashboard tab —
+`/api/plugins/commodity-trading/state` — so both surfaces show one ledger and one halt state.
+
+Verify the pane without launching Electron:
+
+```bash
+node scripts/desktop_smoke.mjs
+```
+
+### 4. Dashboard tab
 
 The tab ships inside `plugin/dashboard/`, so step 2 is enough. Restart or refresh the dashboard
 (`hermes dashboard`) and open **Trading**: equity, open positions, limits (unset ones highlighted),
@@ -87,6 +112,7 @@ python3 -m unittest discover -s spike -p 'test_*.py'   # core: sizing, limits, l
 (cd bridge && python3 -m unittest test_bridge)         # bridge contract against a shim
 python3 -m unittest test_plugin                         # plugin: hook, tools, ledger
 python3 -m unittest test_dashboard                      # dashboard backend
+node scripts/desktop_smoke.mjs                          # desktop pane registration + render
 PYTHONPATH=bridge:bridge/shim python3 e2e_run.py       # 19-step end-to-end run
 ```
 
