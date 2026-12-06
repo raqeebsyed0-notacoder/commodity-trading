@@ -10,3 +10,7 @@ limits.json
 .env
 .DS_Store
 node_modules/
+
+# generated diagram artifacts ship as releases/attachments, not in the clone
+docs/blueprint.html
+.archify/
