@@ -1,0 +1,13 @@
+{
+  "_comment": "Operator-owned. Every value must be set before any order can pass. Values are illustrations, not recommendations.",
+  "risk_per_trade_pct": null,
+  "approval_pct_of_equity": null,
+  "daily_loss_pct": null,
+  "max_drawdown_pct": null,
+  "max_notional_sar": null,
+  "max_exposure_sar": null,
+  "min_equity_sar": null,
+  "max_positions": null,
+  "cooldown_minutes": null,
+  "account_ccy_to_sar": "3.75"
+}

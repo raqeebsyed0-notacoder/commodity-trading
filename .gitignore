@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.db
+*.db-journal
+ct_state.json
+limits.json
+.env
+.DS_Store
+node_modules/

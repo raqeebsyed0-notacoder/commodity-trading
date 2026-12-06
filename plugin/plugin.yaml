@@ -1,0 +1,24 @@
+name: commodity-trading
+version: 0.1.0
+description: "Governed commodity trading on a user's own MT5 broker: deterministic sizing and limits in front of every order, hash-chained trade log, research stays advisory."
+author: "Raqeeb Syed Hussain (Euphoria)"
+provides_tools:
+  - ct_health
+  - ct_account
+  - ct_positions
+  - ct_quote
+  - ct_symbol
+  - ct_order
+  - ct_close
+  - ct_halt
+  - ct_resume
+  - ct_log
+  - ct_limits
+provides_hooks:
+  - pre_tool_call
+requires_env:
+  - name: CT_BRIDGE_URL
+    description: "MT5 bridge base URL, e.g. http://100.x.y.z:8787 (tailnet only)"
+  - name: CT_BRIDGE_TOKEN
+    description: "Bearer token generated on the Windows host"
+    secret: true

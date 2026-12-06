@@ -1,0 +1,63 @@
+/* Commodity Trading dashboard tab — inherits the host theme's tokens, adds layout only. */
+
+.ct-root { padding: 20px 24px 48px; display: flex; flex-direction: column; gap: 18px; }
+.ct-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ct-title { font-size: 22px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+.ct-sub { font-size: 12px; opacity: 0.6; margin-top: 4px; }
+.ct-head-actions { display: flex; align-items: center; gap: 8px; }
+
+.ct-badge { font-size: 11px; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 999px; border: 1px solid currentColor; opacity: 0.9; }
+.ct-badge-live { color: #4ade80; }
+.ct-badge-halt { color: #f87171; }
+.ct-badge-ok { color: #7dd3fc; }
+
+.ct-btn { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.04); color: inherit; cursor: pointer; }
+.ct-btn:hover:not(:disabled) { background: rgba(255,255,255,0.09); }
+.ct-btn:disabled { opacity: 0.45; cursor: default; }
+.ct-btn-stop { border-color: rgba(248,113,113,0.55); color: #f87171; }
+.ct-btn-go { border-color: rgba(74,222,128,0.55); color: #4ade80; }
+
+.ct-error { border: 1px solid rgba(248,113,113,0.4); background: rgba(248,113,113,0.08);
+  color: #fca5a5; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+.ct-warn { border: 1px solid rgba(251,191,36,0.4); background: rgba(251,191,36,0.08);
+  color: #fcd34d; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+
+.ct-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.ct-card { border: 1px solid rgba(255,255,255,0.10); border-radius: 12px; background: rgba(255,255,255,0.03); }
+.ct-card > div { padding: 14px 16px; }
+.ct-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.55; }
+.ct-stat-value { font-size: 22px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.ct-stat-sub { font-size: 11px; opacity: 0.5; margin-top: 4px; }
+.ct-pos { color: #4ade80; }
+.ct-neg { color: #f87171; }
+
+.ct-section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.09em; opacity: 0.6;
+  margin: 0 0 10px; font-weight: 600; }
+.ct-empty { font-size: 13px; opacity: 0.5; padding: 8px 0; }
+
+.ct-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ct-table th { text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.07em; opacity: 0.5; padding: 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.10); }
+.ct-table td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.ct-table tr:hover td { background: rgba(255,255,255,0.03); }
+.ct-dim { opacity: 0.5; }
+.ct-detail { opacity: 0.8; }
+.ct-row-veto td { background: rgba(248,113,113,0.06); }
+
+.ct-kind { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); }
+.ct-kind-decision { color: #93c5fd; }
+.ct-kind-fill { color: #4ade80; }
+.ct-kind-close { color: #c4b5fd; }
+.ct-kind-veto { color: #f87171; }
+.ct-kind-halt { color: #fb923c; }
+.ct-kind-resume { color: #34d399; }
+.ct-kind-error { color: #f87171; }
+
+.ct-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.ct-limit { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 9px; font-size: 13px; }
+.ct-limit-key { opacity: 0.65; }
+.ct-limit-val { font-variant-numeric: tabular-nums; font-weight: 600; }
+.ct-limit-unset { border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.06); }
+.ct-limit-unset .ct-limit-val { color: #fcd34d; }

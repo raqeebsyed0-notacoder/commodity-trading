@@ -1,0 +1,14 @@
+{
+  "name": "commodity-trading",
+  "label": "Trading",
+  "description": "MT5 gold desk: equity, open positions, operator limits and the hash-chained trade log, with halt/resume.",
+  "icon": "TrendingUp",
+  "version": "0.1.0",
+  "tab": {
+    "path": "/commodity-trading",
+    "position": "after:skills"
+  },
+  "entry": "dist/index.js",
+  "css": "dist/style.css",
+  "api": "plugin_api.py"
+}
