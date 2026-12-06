@@ -33,6 +33,28 @@ Rules: bearer token on every call; binds to the tailnet interface only, never a 
 `/order` rejects any request without `sl` (retcode 10016); no endpoint accepts a symbol outside
 the configured allowlist.
 
+## Debug pass — refusals were invisible in the trade log
+
+Symptom: with the system halted (and again above the approval line), the `pre_tool_call` gate
+returned `block` but the trade log stayed empty — 7 vetoes, 0 rows, reproduced deterministically.
+
+Hypotheses: **H1** the hook has no write on its veto path (control flow); **H2** it writes to a
+different ledger than the log tool reads (data dir); **H3** `trade_log()` drops kinds it does not
+know (read filter); **H4** the append raises and something swallows it.
+
+Discriminating observation: calling the exact write path directly — `append("veto_probe", …)`
+returned a digest, and a raw `SELECT` showed the row, while `trade_log()` still returned one row
+out of two and `entries()` returned both. Only one `ledger.db` existed.
+
+Root cause: two defects, both demonstrated — **H1** the hook never appended, and **H3**
+`trade_log()` had a three-kind whitelist with no default branch, so any other kind vanished. H2
+and H4 eliminated. Fix: the hook records a `veto` row for every refusal (including evaluation
+errors), and `trade_log()` passes unknown kinds through. Regression tests cover both; the probe
+now shows 1 row after the first veto, 7 after seven, chain still verifying.
+
+Second finding from the same run: `spike/` and `plugin/` vendor the same core, so the first fix
+landed in one copy only — a hash-equality test now fails when they drift.
+
 ## Milestones
 
 - **M0 — done.** Policy, ledger, client, fake bridge, 23 tests.
@@ -44,11 +66,12 @@ the configured allowlist.
   `hermes plugins doctor` (11 tools, 1 hook), and 6 smoke tests drive it end-to-end against the
   fake bridge: veto on unset limits, allow + fill + ledger rows, block above the approval line,
   halt, and non-trading tools untouched.
-- **M3 — approval and halt.** Telegram card above the equity threshold, tap to approve, one-word
-  halt that sets `halted` and optionally flattens.
-- **M4 — research stage.** `tradingagents -p --json` with custom `macro`/`quant` commodity agents;
+- **M3 — dashboard tab.** Done. `plugin/dashboard/` ships manifest + React bundle + FastAPI backend;
+  discovery lists it at `/commodity-trading`; 3 backend tests cover state, halt/resume and the log.
+- **M4 — approval card.** Telegram tap-to-approve above the equity line, so that branch can open.
+- **M5 — research stage.** `tradingagents -p --json` with custom `macro`/`quant` commodity agents;
   thesis and sources written to the ledger; the decision layer stays deterministic.
-- **M5 — demo soak.** Run, then the Founder reads `ct_log` and decides.
+- **M6 — demo soak.** Run, then the Founder reads `ct_log` and decides.
 
 ## Open items before M1
 
