@@ -5,9 +5,8 @@ The plugin holds one bearer token; broker credentials never leave this machine.
 
 ## Install (Windows, 64-bit Python 3.11+)
 
-```
-py -3.11 -m pip install MetaTrader5
-```
+Install the `MetaTrader5` package from PyPI (Windows wheels only):
+<https://pypi.org/project/MetaTrader5/> — pick the 64-bit Python 3.11 wheel.
 
 Keep the MT5 terminal installed, logged into the **demo** account, and running (the API needs the
 terminal process; it does not need the chart window visible).
@@ -30,11 +29,12 @@ Then `python mt5_bridge.py`.
 ## Verify from the plugin's machine
 
 ```
-curl -H "Authorization: Bearer $TOKEN" http://<host>:8787/health
-curl -H "Authorization: Bearer $TOKEN" http://<host>:8787/account
-curl -H "Authorization: Bearer $TOKEN" http://<host>:8787/symbol/XAUUSD
+curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8787/health
+curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8787/account
+curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8787/symbol/XAUUSD
 ```
 
+Run that on the Windows host itself; from another machine swap `127.0.0.1` for the tailnet address.
 Health must answer `terminal_connected: true` and list `XAUUSD`. Then place one demo order through
 the plugin, not by hand.
 

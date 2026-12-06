@@ -3,7 +3,7 @@
 Exposes the small HTTP contract the Hermes plugin expects. The plugin never sees broker
 credentials: it holds one bearer token, everything else stays here.
 
-    pip install MetaTrader5
+    # install the MetaTrader5 package from PyPI on the Windows host
     set CT_BRIDGE_TOKEN=<long random string>
     set CT_MT5_LOGIN=<demo account number>
     set CT_MT5_PASSWORD=<demo password>
@@ -40,7 +40,7 @@ def _mt5():
         import MetaTrader5 as m
     except ImportError as exc:  # pragma: no cover - Windows only
         raise RuntimeError(
-            "MetaTrader5 package missing. `pip install MetaTrader5` on the Windows host."
+            "MetaTrader5 package missing. Install it from PyPI on the Windows host: https://pypi.org/project/MetaTrader5/"
         ) from exc
     return m
 

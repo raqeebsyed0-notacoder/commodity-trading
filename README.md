@@ -48,7 +48,8 @@ dashboard tab ──▶ /api/plugins/commodity-trading/ ──▶ same ledger + 
 ### 1. Bridge (Windows host, demo account)
 
 ```powershell
-py -3.11 -m pip install MetaTrader5
+# install the MetaTrader5 package from PyPI (Windows, 64-bit Python 3.11):
+# https://pypi.org/project/MetaTrader5/
 $env:CT_BRIDGE_TOKEN = '<long random string>'
 $env:CT_MT5_LOGIN    = '<demo account number>'
 $env:CT_MT5_PASSWORD = '<demo password>'
